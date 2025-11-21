@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brew Haven — Aesthetic Minimalist Coffee Shop</title>
+  <meta name="description" content="Brew Haven — cozy, minimalist coffee shop. Menu, gallery, shop, contact & admin." />
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=" />
+  <style>
+    :root{
+      --bg: #fbf8f6;
+      --card: #fff;
+      --accent: #caa67a; /* soft brown/gold */
+      --muted: #8a7b6b;
+      --text: #2b2b2b;
+      --radius: 12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);}
+    a{color:inherit;text-decoration:none}
+
+    /* layout */
+    header{backdrop-filter: blur(6px);position:sticky;top:0;z-index:50;padding:14px 20px;border-bottom:1px solid rgba(0,0,0,0.04);}
+    .nav{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#fff 0%, rgba(255,255,255,0.6) 100%);box-shadow:0 6px 18px rgba(0,0,0,0.06);font-weight:700;color:var(--accent);border:1px solid rgba(0,0,0,0.04)}
+    nav ul{display:flex;gap:12px;list-style:none;margin:0;padding:0}
+    nav li{font-weight:600;font-size:14px;color:var(--muted)}
+    .cta{background:var(--accent);color:#fff;padding:9px 14px;border-radius:10px;font-weight:700}
+
+    /* hero */
+    .hero{max-width:1100px;margin:28px auto;padding:24px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center}
+    .hero-card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:0 10px 30px rgba(28,24,20,0.04)}
+    .eyebrow{color:var(--muted);font-weight:600;letter-spacing:0.08em}
+    h1{margin:8px 0 6px;font-size:36px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .shop-grid{display:flex;gap:12px;flex-wrap:wrap}
+    .hero-cta{display:flex;gap:12px}
+
+    /* menu & cards */
+    .section{max-width:1100px;margin:18px auto;padding:12px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.04)}
+    .card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+    .price{font-weight:700;color:var(--accent)}
+
+    /* gallery */
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .gallery img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+
+    /* contact */
+    form{display:grid;gap:10px}
+    input[type=text],input[type=email],textarea{padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent}
+    button{border:0;padding:12px;border-radius:10px;background:var(--accent);color:white;font-weight:700}
+
+    /* shop cart */
+    .cart{position:fixed;right:20px;bottom:20px;background:var(--card);padding:12px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.12);width:320px;max-width:90%;}
+    .cart h4{margin:0 0 8px}
+    .cart-list{max-height:220px;overflow:auto}
+    .cart-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,0.03)}
+
+    /* admin modal */
+    .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(11,10,9,0.35);visibility:hidden;opacity:0;transition:all .2s}
+    .modal.open{visibility:visible;opacity:1}
+    .modal .box{background:var(--card);padding:18px;border-radius:12px;width:360px;box-shadow:0 40px 80px rgba(0,0,0,0.2)}
+
+    footer{margin-top:28px;padding:36px 12px;background:transparent;color:var(--muted)}
+
+    /* responsive */
+    @media(max-width:880px){
+      .hero{grid-template-columns:1fr;}
+      nav ul{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">BH</div>
+        <div>
+          <div style="font-weight:800">Brew Haven</div>
+          <div style="font-size:12px;color:var(--muted)">Aesthetic • Minimalist • Coffee</div>
+        </div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#shop">Shop</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="cta" onclick="openCart()">Cart <span id="cartCount">0</span></button>
+        <button style="background:transparent;border:1px solid rgba(0,0,0,0.06);padding:9px 12px;border-radius:10px" onclick="toggleAdmin()">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="hero-card">
+      <div class="eyebrow">NOW SERVING</div>
+      <h1>Brew Haven</h1>
+      <p class="lead">Soft light, quiet mornings, and perfectly brewed coffee. Minimal, warm and made for slow-sipping.</p>
+
+      <div class="hero-cta">
+        <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Order Online</button>
+        <a href="#menu" style="align-self:center;color:var(--muted);font-weight:700">See Menu →</a>
+      </div>
+
+      <div style="margin-top:18px">
+        <div style="display:flex;gap:12px;margin-top:16px">
+          <div style="background:linear-gradient(180deg,#fff,#fbf6f2);padding:10px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.04);min-width:120px">
+            <div style="font-weight:800">Open</div>
+            <div style="color:var(--muted);font-size:13px">Mon–Sun · 7am–8pm</div>
+          </div>
+          <div style="background:linear-gradient(180deg,#fff,#fbf6f2);padding:10px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.04);min-width:120px">
+            <div style="font-weight:800">Location</div>
+            <div style="color:var(--muted);font-size:13px">Your City · Street 123</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside style="display:grid;gap:12px">
+      <div class="hero-card" style="display:flex;flex-direction:column;gap:12px">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=60" alt="coffee" style="width:100%;height:200px;object-fit:cover;border-radius:10px">
+        <div style="font-weight:700">Signature Pour</div>
+        <div style="color:var(--muted);font-size:14px">Single origin pour-over with light caramel notes.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div class="price">₱140</div><button onclick="addToCart({id:101,name:'Signature Pour',price:140})" style="padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:700">Add</button></div>
+      </div>
+
+      <div class="hero-card" style="padding:12px;display:flex;align-items:center;gap:12px">
+        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=600&q=60" alt="pastry" style="width:72px;height:72px;object-fit:cover;border-radius:10px">
+        <div>
+          <div style="font-weight:700">Almond Croissant</div>
+          <div style="color:var(--muted);font-size:13px">Buttery. Flaky. Perfect with coffee.</div>
+          <div style="margin-top:8px;font-weight:700">₱85</div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" class="section">
+    <h2 style="margin:8px 0">Menu</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Handpicked coffees and pastries — simple, honest ingredients.</p>
+
+    <div class="cards">
+      <!-- coffee items -->
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=800&q=60" alt="espresso">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Espresso</div>
+            <div style="color:var(--muted);font-size:13px">Short, strong, and aromatic.</div>
+          </div>
+          <div class="price">₱80</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=60" alt="cappuccino">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Cappuccino</div>
+            <div style="color:var(--muted);font-size:13px">Silky foam, balanced espresso.</div>
+          </div>
+          <div class="price">₱120</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=60" alt="latte">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Latte</div>
+            <div style="color:var(--muted);font-size:13px">Creamy and smooth.</div>
+          </div>
+          <div class="price">₱130</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=60" alt="pour-over">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Pour-Over</div>
+            <div style="color:var(--muted);font-size:13px">Brewed to highlight origin notes.</div>
+          </div>
+          <div class="price">₱140</div>
+        </div>
+      </div>
+
+      <!-- pastries -->
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=60" alt="croissant">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Almond Croissant</div>
+            <div style="color:var(--muted);font-size:13px">Buttery, almond filling.</div>
+          </div>
+          <div class="price">₱85</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=60" alt="muffin">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Blueberry Muffin</div>
+            <div style="color:var(--muted);font-size:13px">Soft and fruity.</div>
+          </div>
+          <div class="price">₱75</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop" class="section">
+    <h2 style="margin:8px 0">Shop / Order Online</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Add to cart and checkout (demo—no real payment).</p>
+
+    <div class="cards" id="productList">
+      <!-- products injected by JS for demo shop -->
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="section">
+    <h2 style="margin:8px 0">Gallery</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Moments from Brew Haven.</p>
+    <div class="gallery">
+      <img src="https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=800&q=60" alt="gallery1">
+      <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=800&q=60" alt="gallery2">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=60" alt="gallery3">
+      <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=60" alt="gallery4">
+      <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=60" alt="gallery5">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=60" alt="gallery6">
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <h2 style="margin:8px 0">About Brew Haven</h2>
+    <p style="color:var(--muted);margin:0 0 14px">We believe coffee should be simple, honest, and slow — just like mornings should be.</p>
+    <div class="cards">
+      <div class="card">
+        <div style="font-weight:800">Our Story</div>
+        <p style="color:var(--muted);margin:8px 0 0">Founded with a love for slow mornings and good conversation. We source beans from trusted growers and roast to highlight natural sweetness.</p>
+      </div>
+      <div class="card">
+        <div style="font-weight:800">Sustainability</div>
+        <p style="color:var(--muted);margin:8px 0 0">We use compostable cups and partner with local suppliers to keep our footprint small.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section">
+    <h2 style="margin:8px 0">Contact</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Send us a message or find us on social media.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start">
+      <div>
+        <form id="contactForm" onsubmit="event.preventDefault();submitContact();">
+          <input type="text" id="name" placeholder="Your name" required>
+          <input type="email" id="email" placeholder="Your email" required>
+          <textarea id="message" rows="6" placeholder="Your message" required></textarea>
+          <button type="submit">Send Message</button>
+        </form>
+        <div id="contactAlert" style="display:none;margin-top:8px;color:var(--accent)"></div>
+      </div>
+
+      <aside style="background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.04)">
+        <div style="font-weight:800">Visit Us</div>
+        <div style="color:var(--muted);margin-top:6px">Street 123, Your City<br/>Mon–Sun · 7am–8pm</div>
+        <div style="margin-top:12px;font-weight:700">Follow</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+          <a href="#">TikTok</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <footer>
+    <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <div style="font-weight:800">Brew Haven</div>
+        <div style="color:var(--muted);font-size:13px">© Brew Haven • All rights reserved</div>
+      </div>
+      <div style="color:var(--muted);font-size:13px">Made with care • Minimal Aesthetics</div>
+    </div>
+  </footer>
+
+  <!-- CART (hidden by default) -->
+  <div id="cart" class="cart" style="display:none">
+    <h4>Your Cart</h4>
+    <div class="cart-list" id="cartList"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div style="font-weight:800">Total</div><div id="cartTotal">₱0</div></div>
+    <div style="margin-top:12px;display:flex;gap:8px"><button onclick="checkout()">Checkout</button><button onclick="closeCart()" style="background:transparent;border:1px solid rgba(0,0,0,0.06)">Close</button></div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:800">Admin Login</div>
+        <button onclick="toggleAdmin()" style="background:transparent;border:0;font-weight:800">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault();adminLogin()">
+        <input type="text" id="adminUser" placeholder="Username" required>
+        <input type="password" id="adminPass" placeholder="Password" required>
+        <div style="margin-top:10px;display:flex;gap:8px"><button type="submit">Login</button><button type="button" onclick="toggleAdmin()" style="background:transparent;border:1px solid rgba(0,0,0,0.06)">Cancel</button></div>
+      </form>
+      <div id="adminAlert" style="color:crimson;margin-top:8px;display:none"></div>
+    </div>
+  </div>
+
+  <script>
+    // Demo product data
+    const products = [
+      {id:201, name:'Signature Pour', price:140, img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=60'},
+      {id:202, name:'Latte', price:130, img:'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=60'},
+      {id:203, name:'Cappuccino', price:120, img:'https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=800&q=60'},
+      {id:204, name:'Espresso (single)', price:80, img:'https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=800&q=60'},
+      {id:301, name:'Almond Croissant', price:85, img:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=60'},
+    ];
+
+    // render products
+    const productListEl = document.getElementById('productList');
+    products.forEach(p=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `
+        <img src="${p.img}" alt="${p.name}">
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">${p.name}</div>
+            <div style="color:var(--muted);font-size:13px">Freshly prepared.</div>
+          </div>
+          <div style="text-align:right"><div class="price">₱${p.price}</div>
+          <button style="margin-top:8px;padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:700" onclick='addToCart(${JSON.stringify(p)})'>Add</button></div>
+        </div>
+      `;
+      productListEl.appendChild(el);
+    });
+
+    // Cart logic (localStorage)
+    const CART_KEY = 'brewhaven_cart_v1';
+    function getCart(){return JSON.parse(localStorage.getItem(CART_KEY) || '[]')}
+    function saveCart(c){localStorage.setItem(CART_KEY, JSON.stringify(c)); updateCartUI();}
+    function addToCart(item){
+      const cart = getCart();
+      const found = cart.find(x=>x.id===item.id);
+      if(found) found.qty++;
+      else cart.push({...item, qty:1});
+      saveCart(cart);
+      showTempToast(`${item.name} added to cart`);
+    }
+    function updateCartUI(){
+      const cart = getCart();
+      document.getElementById('cartCount').innerText = cart.reduce((s,i)=>s+i.qty,0);
+      const list = document.getElementById('cartList'); list.innerHTML='';
+      let total = 0;
+      cart.forEach(i=>{
+        total += i.price * i.qty;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `<div>${i.name} <small style="color:var(--muted)">x${i.qty}</small></div><div>₱${i.price*i.qty}</div>`;
+        list.appendChild(div);
+      });
+      document.getElementById('cartTotal').innerText = `₱${total}`;
+    }
+    function openCart(){document.getElementById('cart').style.display='block'}
+    function closeCart(){document.getElementById('cart').style.display='none'}
+    function checkout(){
+      alert('Demo checkout — cart cleared. Implement payment integration to accept payments.');
+      localStorage.removeItem(CART_KEY); updateCartUI(); closeCart();
+    }
+    updateCartUI();
+
+    // simple contact submit (demo)
+    function submitContact(){
+      const name=document.getElementById('name').value;
+      document.getElementById('contactAlert').style.display='block';
+      document.getElementById('contactAlert').innerText = `Thanks ${name}! Message received (demo).`;
+      document.getElementById('contactForm').reset();
+    }
+
+    // admin (demo credentials)
+    function toggleAdmin(){
+      const modal = document.getElementById('adminModal'); modal.classList.toggle('open');
+    }
+    function adminLogin(){
+      const u=document.getElementById('adminUser').value;
+      const p=document.getElementById('adminPass').value;
+      const alertEl = document.getElementById('adminAlert');
+      // demo creds: admin / brew123
+      if(u==='admin' && p==='brew123'){
+        alertEl.style.display='none';
+        toggleAdmin();
+        alert('Welcome, admin — this is a demo. To build a real admin dashboard, we can add auth and server-side components.');
+      } else {
+        alertEl.style.display='block'; alertEl.innerText='Invalid credentials (demo)';
+      }
+    }
+
+    // small toast
+    function showTempToast(txt){
+      const t = document.createElement('div');
+      t.style.position='fixed';t.style.left='50%';t.style.transform='translateX(-50%)';t.style.bottom='100px';t.style.background='var(--card)';t.style.padding='10px 14px';t.style.borderRadius='10px';t.style.boxShadow='0 12px 30px rgba(0,0,0,0.12)';
+      t.innerText=txt;document.body.appendChild(t);
+      setTimeout(()=>t.style.opacity='0',1600);setTimeout(()=>t.remove(),2200);
+    }
+
+    // small utility to add a few example cart items from hero
+    function addToCart_clickable(){ /* placeholder if needed */ }
+
+    // Accessibility: smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+  </script>
+</body>
+</html>
